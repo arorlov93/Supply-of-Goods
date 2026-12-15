@@ -1,11 +1,11 @@
 {
  "name": "ISP GROUP LLC",
  "short_name": "ISP GROUP",
- "description": "International sourcing and supply",
+ "description": "Interior finishes for commercial fit-out in South Florida",
  "start_url": "/",
  "display": "standalone",
- "background_color": "#0f1216",
- "theme_color": "#0f1216",
+ "background_color": "#101316",
+ "theme_color": "#101316",
  "icons": [
   {"src": "/brand/favicon-32.png", "sizes": "32x32", "type": "image/png"},
   {"src": "/brand/favicon-180.png", "sizes": "180x180", "type": "image/png"},

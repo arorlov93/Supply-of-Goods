@@ -113,13 +113,15 @@ p + p { margin-top: 0.9em; }
 
 /* строка фактов под героем */
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #343a41; margin-top: clamp(40px, 6vw, 72px); }
-.facts div { padding: var(--s4) var(--s4) var(--s4) 0; border-right: 1px solid #343a41; }
-.facts div:last-child { border-right: 0; }
+/* Разделитель слева, а не справа: тогда у каждой колонки, кроме первой,
+   есть отступ от линии и текст к ней не прилипает. */
+.facts div { padding: var(--s4) var(--s4) var(--s4) var(--s4); border-left: 1px solid #343a41; }
+.facts div:first-child { border-left: 0; padding-left: 0; }
 .facts dt { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: #8d949b; margin: 0 0 8px; }
 .facts dd { margin: 0; font-family: var(--disp); font-size: clamp(1.3rem, 2.2vw, 2rem); text-transform: uppercase; line-height: 1.05; }
 .facts dd small { display: block; font-family: var(--sans); font-size: 0.82rem; font-weight: 400; text-transform: none; letter-spacing: 0; color: #a8b0b8; margin-top: 6px; line-height: 1.4; }
-@media (max-width: 62rem) { .facts { grid-template-columns: repeat(2, 1fr); } .facts div:nth-child(2) { border-right: 0; } .facts div:nth-child(-n+2) { border-bottom: 1px solid #343a41; } }
-@media (max-width: 34rem) { .facts { grid-template-columns: 1fr; } .facts div { border-right: 0; border-bottom: 1px solid #343a41; } }
+@media (max-width: 62rem) { .facts { grid-template-columns: repeat(2, 1fr); } .facts div:nth-child(3) { border-left: 0; padding-left: 0; } .facts div:nth-child(-n+2) { border-bottom: 1px solid #343a41; } }
+@media (max-width: 34rem) { .facts { grid-template-columns: 1fr; } .facts div { border-left: 0; padding-left: 0; border-bottom: 1px solid #343a41; } }
 
 /* ---------- секции ---------- */
 .sec { padding-block: var(--sec); }
@@ -128,6 +130,8 @@ p + p { margin-top: 0.9em; }
 .sec.dark .lead { color: #c9cdd2; }
 .sec.dark .eyebrow { color: #e8a28a; }
 .sec-head { max-width: 60ch; margin-bottom: clamp(32px, 4vw, 56px); }
+.sec-head > * + * { margin-top: var(--s4); }
+.sec-head > .rule + * { margin-top: var(--s3); }
 .rule { height: 3px; background: var(--ink); width: 72px; margin-bottom: var(--s4); }
 .sec.dark .rule { background: var(--accent); }
 
@@ -216,3 +220,14 @@ table.t td { border-bottom: 1px solid var(--rule); padding: var(--s3) var(--s3) 
 @media (max-width: 40rem) { .row2 { grid-template-columns: 1fr; } }
 .form button { justify-self: start; }
 .hint { font-size: 0.86rem; color: var(--muted); }
+
+/* Ловушка для ботов: поле есть в разметке, но человек его не видит
+   и не доходит до него табуляцией. Скрывать через display:none нельзя,
+   часть ботов такие поля пропускает. */
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Ответ формы: ошибка до отправки и готовое письмо, если приёмник лёг. */
+.formout { font-size: 0.92rem; color: var(--accent); border-left: 3px solid var(--accent);
+  padding-left: var(--s3); }
+.cresult { margin: 0; font-size: 1.05rem; line-height: 1.6; border-left: 3px solid var(--accent);
+  padding-left: var(--s4); }

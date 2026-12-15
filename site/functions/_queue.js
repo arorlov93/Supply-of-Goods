@@ -21,22 +21,24 @@
  * неделим, и заявка достаётся ровно одному.
  */
 
+/* Имена колонок в D1 остались от прежнего, экспортного сайта: переименовать
+   их значило бы переливать базу, а смысла в этом нет. Здесь задаётся, что
+   каждая колонка означает теперь, и в письме стоят уже эти подписи.
+   country = телефон, cat = пакеты работ, terms = срок подачи,
+   qty = площадь, dest = объект и адрес, spec = примечания. */
 const FIELDS = ["name", "mail", "co", "country", "cat", "terms", "qty", "dest", "spec"];
 const LABEL = {
-  name: "Name", mail: "Work e-mail", co: "Company", country: "Country",
-  cat: "Category", terms: "Terms to quote", qty: "Quantity",
-  dest: "Destination", spec: "Specification",
+  name: "Name", mail: "Work e-mail", co: "Company", country: "Phone",
+  cat: "Packages", terms: "Bid due", qty: "Area, SF",
+  dest: "Project and address", spec: "Notes",
 };
 
-/* Тема письма. Заявки с /chemicals должны быть видны в ящике сразу: по
-   брифу от 10.11.2026 у них тема «Chemicals RFQ». Признак берётся из
-   страницы, с которой пришла заявка, а не из отдельного поля: страница
-   уже лежит в базе, а поле пришлось бы заводить колонкой в D1, и при
-   дожиме из базы оно всё равно потерялось бы. */
+/* Тема письма. В ящике по ней видно, от кого приглашение и на какой объект,
+   без открытия самого письма. */
 export function subjectFor(row) {
-  const who = `${row.co || row.name}${row.country ? " / " + row.country : ""}`;
-  const chem = /chemicals/i.test(String(row.page || "")) || row.kind === "chemicals";
-  return `${chem ? "Chemicals RFQ" : "Quote request"}: ${who}`;
+  const who = row.co || row.name;
+  const what = row.dest ? " / " + String(row.dest).slice(0, 60) : "";
+  return `ITB: ${who}${what}`;
 }
 
 export function payloadFor(row) {

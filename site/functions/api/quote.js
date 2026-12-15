@@ -12,11 +12,12 @@
 
 import { relay, markMailed, payloadFor, subjectFor } from "../_queue.js";
 
+/* Колонки те же, что в D1, значения новые: см. комментарий в _queue.js. */
 const FIELDS = ["name", "mail", "co", "country", "cat", "terms", "qty", "dest", "spec"];
 const LABEL = {
-  name: "Name", mail: "Work e-mail", co: "Company", country: "Country",
-  cat: "Category", terms: "Terms to quote", qty: "Quantity",
-  dest: "Destination", spec: "Specification",
+  name: "Name", mail: "Work e-mail", co: "Company", country: "Phone",
+  cat: "Packages", terms: "Bid due", qty: "Area, SF",
+  dest: "Project and address", spec: "Notes",
 };
 
 export async function onRequestPost(ctx) {
@@ -168,7 +169,7 @@ async function handle(ctx) {
         to: [TO],
         reply_to: String(d.mail).trim(),
         subject: subjectFor(d),
-        html: `<h3 style="font:600 16px system-ui">New quote request</h3>
+        html: `<h3 style="font:600 16px system-ui">New invitation to bid</h3>
 <table style="font:14px/1.5 system-ui;border-collapse:collapse">${rows}</table>
 <pre style="font:12px/1.5 ui-monospace;color:#889;margin-top:18px">${esc(meta)}</pre>`,
         text: text + "\n\n" + meta,

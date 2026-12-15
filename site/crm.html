@@ -100,8 +100,11 @@
     if (!L.length) { $('list').innerHTML = '<p class="empty">Пока ничего нет.</p>'; return; }
     $('list').innerHTML = L.map(function(l){
       var when = (l.created||'').replace('T',' ').slice(0,16);
-      var rows = [['Компания',l.co],['Страна',l.country],['Категория',l.cat],
-                  ['Базис',l.terms],['Количество',l.qty],['Куда',l.dest],
+      /* Имена колонок в базе остались от экспортного сайта, значения новые:
+         country = телефон, cat = пакеты работ, terms = срок подачи,
+         qty = площадь, dest = объект и адрес. См. functions/_queue.js. */
+      var rows = [['Компания',l.co],['Телефон',l.country],['Пакеты',l.cat],
+                  ['Срок подачи',l.terms],['Площадь, SF',l.qty],['Объект',l.dest],
                   ['Страница',l.page],['Из страны',l.ip_country]]
         .filter(function(r){ return r[1]; })
         .map(function(r){ return '<div><span>' + r[0] + ':</span> ' + esc(r[1]) + '</div>'; }).join('');

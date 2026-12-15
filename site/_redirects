@@ -1,6 +1,80 @@
 # Pages сопоставляет источник только по пути, хост игнорируется, поэтому
-# редирект www на апекс здесь невозможен — он делается правилом в зоне.
+# редирект www на апекс здесь невозможен, он делается правилом в зоне.
 # Переход с /page.html на /page Pages выполняет сам.
-/fr    /fr/    301
-/es    /es/    301
-/de    /de/    301
+
+# Экспортный бизнес закрыт 15.12.2026, сайт полностью переведён под
+# отделочные работы. Старые адреса уводим на ближайшую по смыслу
+# страницу, а не на главную скопом: так поисковики переносят вес,
+# а человек с чужой ссылки попадает туда, где ему есть что читать.
+#
+# 301, а не 410: страниц много, часть из них проиндексирована, и
+# разом отдавать по ним «удалено» значило бы выбросить всю историю
+# домена. Контент другой, но компания и адрес те же.
+
+# Языковые версии
+/fr        /          301
+/fr/*      /          301
+/es        /          301
+/es/*      /          301
+/de        /          301
+/de/*      /          301
+/contact-fr /contact  301
+
+# Разделы прежнего сайта
+/services        /trades    301
+/supply          /trades    301
+/guides          /how-we-bid 301
+/corridors       /sectors   301
+/projects        /about     301
+/experience      /about     301
+/compliance      /scope     301
+/quote-check     /contact   301
+/three-origins   /how-we-bid 301
+/verify-supplier /how-we-bid 301
+/credits         /          301
+
+# Категории товаров
+/building-materials    /trades 301
+/industrial-equipment  /trades 301
+/tools-hardware        /trades 301
+/metals-pipe           /trades 301
+/paper-packaging       /trades 301
+/food-agricultural     /trades 301
+/chemicals             /trades 301
+/poultry-cuts          /trades 301
+/decoupes-volaille     /trades 301
+
+# Коридоры и страны
+/west-africa      /sectors 301
+/afrique-ouest    /sectors 301
+/southern-africa  /sectors 301
+/central-asia     /sectors 301
+/china            /sectors 301
+/turkiye          /sectors 301
+
+# Справочник по внешней торговле
+/incoterms             /how-we-bid 301
+/landed-price          /how-we-bid 301
+/landed-price-index    /how-we-bid 301
+/hs-code               /how-we-bid 301
+/certificate-of-origin /how-we-bid 301
+/letter-of-credit      /how-we-bid 301
+/proforma-invoice      /how-we-bid 301
+/bill-of-lading        /how-we-bid 301
+/container-loading     /how-we-bid 301
+/demurrage-detention   /how-we-bid 301
+/ispm-15               /how-we-bid 301
+/antidumping-check     /how-we-bid 301
+/customs-data-pricing  /how-we-bid 301
+/reefer-cold-chain     /how-we-bid 301
+/veterinary-certificate /how-we-bid 301
+/certificat-veterinaire /how-we-bid 301
+/admissibilite-cameroun        /sectors 301
+/admissibilite-cote-divoire    /sectors 301
+/admissibilite-senegal         /sectors 301
+
+# Калькуляторы фрахта: один шаблон на шестнадцать товаров
+/freight-cost-*   /how-we-bid 301
+
+# Снимки и таблицы прежнего сайта удалены. Редиректа на HTML им не
+# ставим: картинке незачем уводить на страницу, пусть будет 404.
