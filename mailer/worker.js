@@ -116,6 +116,9 @@ async function viaRelay(to, row) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        /* Origin обязателен, см. тот же комментарий в functions/_queue.js:
+           без него ретранслятор отказывает. */
+        Origin: "https://ispgroupgc.com",
         Referer: "https://ispgroupgc.com/",
       },
       body: JSON.stringify({

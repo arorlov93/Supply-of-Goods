@@ -65,6 +65,13 @@ export async function relay(to, payload) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        /* Оба заголовка обязательны. Проверено 16.12.2026 запросом к
+           ретранслятору: без Origin он отвечает success:"false" и текстом
+           «Make sure you open this page through a web server», с Origin
+           отвечает success:"true". Раньше хватало одного Referer, поэтому
+           письма по заявкам тихо перестали уходить: заявка сохранялась,
+           ретранслятор отказывал, дожим упирался в тот же отказ. */
+        Origin: "https://ispgroupgc.com",
         Referer: "https://ispgroupgc.com/",
       },
       body: JSON.stringify(payload),
