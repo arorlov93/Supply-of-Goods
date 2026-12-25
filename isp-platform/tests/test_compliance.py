@@ -1,81 +1,75 @@
-"""Проверка ворот допуска. Случаи взяты из реальных объектов декабря 2026."""
+"""Ворота допуска. Правило владельца: проходим везде, кроме объектов,
+где лицензию требуют от самого субподрядчика."""
 from datetime import date
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from backend.models.compliance import (
-    Blocker, CompanyCapability, check_eligibility,
+    Blocker, PreAwardItem, CompanyCapability, check_eligibility,
+    license_required_of_sub,
 )
 
-# Фактическое состояние компании на 25.12.2026. Ничего не придумано:
-# GL на миллион подтверждён, полиса на работников нет, лицензии нет.
-ISP_TODAY = CompanyCapability(
+ISP = CompanyCapability(
     as_of=date(2026, 12, 25),
     general_liability_each_occurrence=1_000_000,
     workers_comp=False,
     florida_contractor_license=None,
-    bondable=False,
     counties=frozenset({"Miami-Dade", "Broward", "Palm Beach"}),
-    crews_available=0,
 )
 
 
-def test_gucci_blocked_by_workers_comp():
-    """Gucci Perm: Sachse требует сертификаты через myCOI за 48 часов."""
+def test_gucci_passes_insurance_goes_to_checklist():
+    """Gucci: страховка не мешает подаче, попадает в список к подписанию."""
     r = check_eligibility(
-        ISP_TODAY, county="Palm Beach",
+        ISP, county="Palm Beach",
         scope_text="Resilient flooring and acoustical ceilings",
-        requires_workers_comp=True,
-    )
-    assert not r.eligible
-    assert Blocker.NO_WORKERS_COMP in r.blockers
-    assert Blocker.OUT_OF_TERRITORY not in r.blockers
-
-
-def test_citibank_tampa_out_of_territory():
-    """Citibank Tampa: вне наших округов, отказ без разбора."""
-    r = check_eligibility(
-        ISP_TODAY, county="Hillsborough",
-        scope_text="Drywall and ceilings",
-        requires_workers_comp=False,
-    )
-    assert Blocker.OUT_OF_TERRITORY in r.blockers
-
-
-def test_vericon_eifs_excluded_scope():
-    """Vericon звал на EIFS. Это не наша работа."""
-    r = check_eligibility(
-        ISP_TODAY, county="Broward",
-        scope_text="EIFS and exterior stucco at bank branch",
-        requires_workers_comp=False,
-    )
-    assert Blocker.EXCLUDED_SCOPE in r.blockers
-
-
-def test_license_warning_always_present():
-    """Пока лицензии нет, предупреждение о запрещённых словах обязано быть."""
-    r = check_eligibility(
-        ISP_TODAY, county="Miami-Dade",
-        scope_text="Interior painting",
-        requires_workers_comp=False,
-    )
-    assert any("licensed" in w for w in r.warnings)
-
-
-def test_clean_pass_when_capability_filled():
-    """Если полис появится и бригада будет, те же торги проходят."""
-    future = CompanyCapability(
-        as_of=date(2027, 1, 15),
-        general_liability_each_occurrence=1_000_000,
-        workers_comp=True,
-        florida_contractor_license=None,
-        counties=frozenset({"Miami-Dade", "Broward", "Palm Beach"}),
-        crews_available=2,
-    )
-    r = check_eligibility(
-        future, county="Broward",
-        scope_text="Resilient flooring and carpet",
-        requires_workers_comp=True, starts_within_days=30,
+        document_text="Trade Partner shall provide certificate of insurance via myCOI",
+        requires_workers_comp=True, requires_prequalification=True,
     )
     assert r.eligible
     assert not r.blockers
+    assert PreAwardItem.WORKERS_COMP in r.pre_award
+    assert PreAwardItem.PREQUALIFICATION_FORM in r.pre_award
+
+
+def test_license_demanded_of_sub_blocks():
+    """Если лицензию требуют от нас, это единственный настоящий блокиратор."""
+    r = check_eligibility(
+        ISP, county="Miami-Dade", scope_text="Interior painting",
+        document_text="Subcontractor must be licensed in the State of Florida. DBPR license required.",
+    )
+    assert not r.eligible
+    assert Blocker.LICENSE_REQUIRED_OF_SUB in r.blockers
+
+
+def test_work_under_gc_permit_does_not_block():
+    """Шаблонные слова про лицензии не блокируют, если работаем под их разрешением."""
+    r = check_eligibility(
+        ISP, county="Broward", scope_text="Drywall and Level 5 finish",
+        document_text="All work performed under the general contractor's permit. "
+                      "Licensed trades where required by code.",
+    )
+    assert r.eligible
+
+
+def test_out_of_territory_blocks():
+    r = check_eligibility(ISP, county="Hillsborough", scope_text="Drywall and ceilings")
+    assert Blocker.OUT_OF_TERRITORY in r.blockers
+
+
+def test_excluded_scope_blocks():
+    r = check_eligibility(ISP, county="Broward", scope_text="EIFS and exterior stucco")
+    assert Blocker.EXCLUDED_SCOPE in r.blockers
+
+
+def test_license_detector_both_directions():
+    assert license_required_of_sub("Bidder must hold a valid contractor's license")
+    assert license_required_of_sub("Certificate of Competency required")
+    assert not license_required_of_sub("Work proceeds under the GC's permit")
+    assert not license_required_of_sub("Install resilient flooring per plans")
+
+
+def test_summary_is_readable():
+    r = check_eligibility(ISP, county="Palm Beach", scope_text="Carpet installation",
+                          requires_workers_comp=True)
+    assert r.summary_ru.startswith("Подаёмся")
