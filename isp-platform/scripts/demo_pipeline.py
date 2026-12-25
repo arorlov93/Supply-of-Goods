@@ -65,3 +65,27 @@ with tempfile.TemporaryDirectory() as d:
     for x in q:
         print(f"  #{x['id']} {x['reason'][:70]}")
     store.close()
+
+# --- отчёт -----------------------------------------------------------------
+from datetime import date as _d
+from agents.tender_hunter.report import build, render_ru
+with tempfile.TemporaryDirectory() as d2:
+    st2 = Store(pathlib.Path(d2)/"r.db")
+    run(EMAILS, st2)
+    # имитируем сдвиг срока: Гэвин перенёс Gucci
+    from agents.tender_hunter.parsers import ParsedEmail
+    st2.ingest(ParsedEmail(kind="invite", platform="buildingconnected",
+                           project="Gucci Perm - Town Center at Boca Raton - Boca Raton FL",
+                           package="Resilient Flooring",
+                           location="6000 Glades Road, Suite 1146, Boca Raton, FL 33431",
+                           gc_company="Sachse Construction", bid_due=_d(2026,12,29)),
+               external_id="gu3")
+    st2.ingest(ParsedEmail(kind="invite", platform="buildingconnected",
+                           project="Gucci Perm - Town Center at Boca Raton - Boca Raton FL",
+                           package="Resilient Flooring",
+                           location="6000 Glades Road, Suite 1146, Boca Raton, FL 33431",
+                           gc_company="Sachse Construction", bid_due=_d(2027,1,9)),
+               external_id="gu4")
+    print()
+    print(render_ru(build(st2, today=_d(2026,12,25))))
+    st2.close()
